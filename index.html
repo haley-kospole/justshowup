@@ -38,7 +38,7 @@ nav button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset
 #msg{font-size:14px;color:var(--mut);padding-top:12px}
 #msg+main{margin-top:12px}#msg[hidden]+main{margin-top:-28px}
 </style>
-<header><div class="w"><h1>일단나와<span lang="en">Just Show Up</span></h1><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><g transform="rotate(-24 75 65)"><rect x="50" y="55" width="50" height="20" fill="#c3cbd0"></rect><rect x="50" y="55" width="50" height="7" fill="#eef1f3"></rect><path d="M60 55v20M68 55v20M76 55v20M84 55v20M92 55v20" stroke="#8d979d" stroke-width="2"></path><path d="M12 32l8-10h24l8 10v66l-8 10H20l-8-10z" fill="#3a4148"></path><path d="M12 32l8-10h24l8 10z" fill="#5d666f"></path><path d="M98 32l8-10h24l8 10v66l-8 10h-24l-8-10z" fill="#3a4148"></path><path d="M98 32l8-10h24l8 10z" fill="#5d666f"></path><path d="M22 58h20M22 72h20M108 58h20M108 72h20" stroke="#f4bd1d" stroke-width="4"></path></g></svg><p id="hl">헬스동호회 출석부</p><p id="hn">&nbsp;</p><div id="hb"><i style="width:0"></i></div><p id="hs">&nbsp;</p></div></header>
+<header><div class="w"><h1>일단나와<span lang="en">Just Show Up</span><span data-ver style="font-size:12px;white-space:nowrap"></span></h1><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><g transform="rotate(-24 75 65)"><rect x="50" y="55" width="50" height="20" fill="#c3cbd0"></rect><rect x="50" y="55" width="50" height="7" fill="#eef1f3"></rect><path d="M60 55v20M68 55v20M76 55v20M84 55v20M92 55v20" stroke="#8d979d" stroke-width="2"></path><path d="M12 32l8-10h24l8 10v66l-8 10H20l-8-10z" fill="#3a4148"></path><path d="M12 32l8-10h24l8 10z" fill="#5d666f"></path><path d="M98 32l8-10h24l8 10v66l-8 10h-24l-8-10z" fill="#3a4148"></path><path d="M98 32l8-10h24l8 10z" fill="#5d666f"></path><path d="M22 58h20M22 72h20M108 58h20M108 72h20" stroke="#f4bd1d" stroke-width="4"></path></g></svg><p id="hl">헬스동호회 출석부</p><p id="hn">&nbsp;</p><div id="hb"><i style="width:0"></i></div><p id="hs">&nbsp;</p></div></header>
 <nav><div class="w" role="tablist"><button role="tab" id="t-week">출석</button><button role="tab" id="t-month">월별</button><button role="tab" id="t-fine">벌금</button><button role="tab" id="t-album">앨범</button><button role="tab" id="t-me">개인</button></div></nav>
 <div id="msg"><div class="w" id="msgt" role="status">기록을 불러오는 중이에요.</div></div>
 <main class="w">
@@ -414,4 +414,15 @@ draw();byHash();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data)
   },()=>{clearTimeout(slow);edit=false;can=false;msg('기록 연결이 끊겼어요. 페이지를 다시 열어 주세요.');draw()});
 })();
 }
-</script></body></html>
+</script><script>
+/* 버전 표시: 번호는 version.json 에서만 고친다. data-ver="s" 는 번호만 */
+(function(){
+  function get(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }); }
+  var els=document.querySelectorAll('[data-ver]');
+  get('version.json').then(function(t){
+    var v; try{ v=JSON.parse(t); }catch(e){ return; }
+    els.forEach(function(e){ e.textContent = e.getAttribute('data-ver')==='s' ? v.version : v.version+' \u00b7 '+v.released; });
+  });
+})();
+</script>
+</body></html>
