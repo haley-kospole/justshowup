@@ -89,6 +89,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}th,td{t
 </style>
 <section id="v-fine" hidden></section>
 <style>
+.hold{margin-top:28px}.hold h2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.hold h2 span{font-size:15px;font-weight:400;color:var(--mut)}.hold h2 b{font-size:20px;color:var(--ink)}.hold .king{margin-bottom:6px}.hr{display:grid;grid-template-columns:30px 32px minmax(0,1fr) 38px 76px;gap:8px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:15px}.hr>:nth-last-child(-n+2){text-align:right}.hr:nth-of-type(2) .bar i{background:var(--x)}
 .king{background:var(--yel);color:#15140f;border-radius:12px;padding:16px;margin-bottom:18px;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center}.king b{display:block;font-size:26px;font-weight:600;line-height:1.2}.king small{display:block;font-size:14px}
 .pick{margin-top:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:22px}.pick button{background:var(--soft);border-radius:8px;font-weight:600;font-size:17px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .hero{font-size:20px;font-weight:500;line-height:1.35;margin:0}.hero b{display:block;font-size:56px;line-height:1.1;font-weight:600}
@@ -186,6 +187,7 @@ function vWeek(){
     const note=c.closed?(!c.used?'기록 없음':c.blank?`모임일 ${c.blank}칸 미입력`:c.need?`${c.cnt}회 · ${c.need}회 부족`:`${c.cnt}회 · 목표 달성`):c.need?`${c.cnt}회 · ${c.need}회 더 나오면 달성`:`${c.cnt}회 · 목표 달성`;
     return `<div class="row"><div class="m"><strong>${m}</strong>`+D.map((x,i)=>{const v=val(wk,m,i),club=CLUB.includes(i);return `<button class="c ${v} ${club?'':'off'} ${hol(wk,i)?'h':''}" data-c="${m}|${i}" data-f="${m}${i}" ${edit?'':'disabled'} aria-label="${m} ${x}요일 ${v?NM[v]:'미입력'}">${v?CH[v]:hol(wk,i)&&club?'휴':''}</button>`}).join('')+`</div><div class="res"><span>${note}</span><b class="n ${c.sum?'r':''}">${won(c.sum)}</b></div></div>`}).join('');
   h+=`<div class="sum"><span>이 주 벌금 합계</span><b class="n">${won(sum)}</b></div>`;
+  h+=vHold();
   $('wk').innerHTML=h;
   $('tip').textContent=edit?'칸을 누를 때마다 출석, 지각, 결석, 연차, 빈칸 순으로 바뀌어요. 화·목·주말은 출석만 표시해요. 요일을 누르면 한꺼번에 입력할 수 있어요.':'출=출석, 지=지각, 결=결석, 연=연차, 휴=공휴일 (둘 다 출석 인정)';
   if(f)document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
@@ -214,6 +216,7 @@ function vFine(){
   h+=list.length?shown.map(c=>{const ok=c.paid>=c.amt;return `<div class="it ${ok?'done':''}"><strong>${c.m}</strong><span>${c.why}<small>${c.date.slice(2).replaceAll('-','.')}${ok&&c.on?' · '+md(c.on)+' 납부':c.paid?' · '+won(c.paid)+' 납부함':''}</small></span><b class="n">${won(c.amt)}</b>${edit?`<button class="${ok?'ok':''}" data-pay="${c.m}|${c.k}|${c.key}" aria-pressed="${ok}">${ok?'납부 완료':'미납'}</button>`:`<em class="${ok?'':'r'}">${ok?'납부 완료':'미납'}</em>`}</div>`}).join(''):`<p>${it.length?'미납 벌금이 없어요.':'아직 벌금이 없어요. 출석을 기록하면 여기에 쌓여요.'}</p>`;
   if(list.length>200)h+=`<p class="mut">최근 200건만 보여요. 전체 ${list.length}건이에요.</p>`;
   if(edit&&un.length)h+='<p class="mut">미납을 누르면 납부 완료로 바뀌고, 다시 누르면 취소돼요.</p>';
+  h+=vHold();
   $('v-fine').innerHTML=h;
 }
 // 실제로 운동한 날만 센다 (연차·공휴일 제외)
@@ -222,6 +225,11 @@ const hm=n=>{const t=n*MIN,h=Math.floor(t/60),x=t%60;return (h?h.toLocaleString(
 function king(month){const a=M.map(m=>{const x=days(m,month);return{m,n:x.length,l:x.filter(c=>c.v==='l').length}}).sort((p,q)=>q.n-p.n||p.l-q.l);return a[0].n?{top:a.filter(x=>x.n===a[0].n&&x.l===a[0].l).map(x=>x.m),n:a[0].n,sum:a.reduce((z,x)=>z+x.n,0),done:today().slice(0,7)>month}:null}
 function streak(m){const ok=k=>{const c=calc(k,m);return c.used&&!c.need};let k=monOf(today()),now=0,best=0,run=0,prev='';if(!ok(k))k=add(k,-7);while(ok(k)){now++;k=add(k,-7)}
   for(const w of Object.keys(W).sort()){if(!ok(w)){run=0;prev='';continue}run=prev&&add(prev,7)===w?run+1:1;prev=w;best=Math.max(best,run)}return{now,best}}
+// 벌금 누적액 = 지분
+function holders(){const it=items(),T=tot(it).t;return{T,a:M.map(m=>({m,t:tot(it.filter(c=>c.m===m)).t})).filter(x=>x.t).sort((p,q)=>q.t-p.t).map((x,i,a)=>({...x,r:a.findIndex(y=>y.t===x.t)+1,p:Math.round(x.t/T*100)}))}}
+function vHold(){const{T,a}=holders();if(!a.length)return '<div class="hold"><h2>주주명부</h2><p class="mut">아직 주주가 없어요. 첫 벌금을 내는 사람이 최대주주예요.</p></div>';
+  const top=a.filter(x=>x.r===1),out=M.filter(m=>!a.some(x=>x.m===m));
+  return `<div class="hold"><h2>주주명부<span>총 누적 <b class="n">${won(T)}</b></span></h2><div class="king">${CROWN}<div><small>${top.length>1?'공동 최대주주':'최대주주'}</small><b>${top.map(x=>x.m).join(', ')}</b><small>지분 ${top.length>1?'각 ':''}${top[0].p}% · ${won(top[0].t)}</small></div></div>`+a.map(x=>`<div class="hr"><span class="n">${x.r}위</span><strong>${x.m}</strong><div class="bar"><i style="width:${x.t/a[0].t*100}%"></i></div><span class="n">${x.p}%</span><b class="n">${won(x.t)}</b></div>`).join('')+(out.length?`<p class="mut">${out.join(', ')} 지분 없음 (벌금 0원)</p>`:'')+'</div>'}
 const goalOf=n=>[10,30,50,100,150,200,300,500,1000].find(x=>x>n)||n+100;
 const months=()=>[...new Set(M.flatMap(m=>days(m).map(x=>x.d.slice(0,7))))].sort();
 const CROWN='<svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true"><path d="M5 12l12 11L28 5l11 18 12-11-5 27H10z" fill="#d3201f"/><path d="M10 39h36v5H10z" fill="#15140f"/><circle cx="5" cy="11" r="4" fill="#15140f"/><circle cx="28" cy="5" r="4" fill="#15140f"/><circle cx="51" cy="11" r="4" fill="#15140f"/></svg>';
@@ -353,7 +361,7 @@ document.querySelector('main').addEventListener('click',e=>{
 });
 function text(){if(tab==='me'){const st=streak(me),n=days(me).length;return `[일단나와] ${me} 운동 기록\n총 ${n}일, ${hm(n)}\n${+mo.slice(5)}월 ${days(me,mo).length}일, ${hm(days(me,mo).length)}\n${mo.slice(0,4)}년 ${days(me,mo.slice(0,4)).length}일, ${hm(days(me,mo.slice(0,4)).length)}\n주 3회 ${st.now}주 연속 달성`}
  const it=items(),un=M.map(m=>[m,tot(it.filter(c=>c.m===m)).u]);
-  const foot='\n\n[미납 벌금]\n'+(un.some(x=>x[1])?un.filter(x=>x[1]).map(x=>x[0]+' '+won(x[1])).join('\n'):'없음')+'\n총 벌금 누적 '+won(tot(it).t);
+  const foot='\n\n[미납 벌금]\n'+(un.some(x=>x[1])?un.filter(x=>x[1]).map(x=>x[0]+' '+won(x[1])).join('\n'):'없음')+'\n총 벌금 누적 '+won(tot(it).t)+(H=>H.a.length?'\n최대주주 '+H.a.filter(x=>x.r===1).map(x=>x.m).join(', ')+' (지분 '+H.a[0].p+'%, '+won(H.a[0].t)+')':'')(holders());
   if(tab==='week')return `[일단나와] ${md(wk)}~${md(add(wk,6))}\n${photoIn(wk)?md(photoIn(wk))+' '+dn(photoIn(wk))+' 단체사진 찍는 날\n':''}`+M.map(m=>{const c=calc(wk,m);return `${m} ${c.cnt}회, 벌금 ${won(c.sum)}`}).join('\n')+foot;
   const a=tab==='month'&&all,sel=a?it:it.filter(c=>c.date.startsWith(mo));
   return `[일단나와] ${a?'전체 누적':ml(mo)}\n`+M.map(m=>{const s=stats(m,a?'':mo);return `${m} 출석 ${s.run}회, 지각 ${s.l}, 결석 ${s.x}, 벌금 ${won(tot(sel.filter(c=>c.m===m)).t)}`}).join('\n')+(!a&&king(mo)?`\n${king(mo).done?'출석왕':'현재 1위'} ${king(mo).top.join(', ')} (${king(mo).n}일)`:'')+foot}
