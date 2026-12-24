@@ -89,6 +89,8 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}th,td{t
 </style>
 <section id="v-fine" hidden></section>
 <style>
+.who5{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:4px;font-size:13px;margin:0 0 10px}.who5 span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.who5 b{font-weight:600}.who5 i{width:10px;height:10px;border-radius:50%}
+.mc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--mut)}.mc>.cl{color:var(--ink);font-weight:600}.mc button{min-height:62px;padding:5px 0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.mc button.cl{background:var(--soft)}.mc button b{font-size:15px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:2px}.mc .hol b{color:var(--xt)}.mc .now{box-shadow:inset 0 -3px 0 var(--yel)}.mc button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}.mc button span{display:grid;grid-template-columns:repeat(6,5px);gap:3px 1px;height:21px;margin-bottom:5px}.mc button i{width:9px;height:9px;border-radius:50%;grid-column:span 2;justify-self:center}.mc button i:nth-child(4){grid-column:2/4}.mc button i:nth-child(5){grid-column:4/6}
 .hold{margin-top:28px}.hold h2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.hold h2 span{font-size:15px;font-weight:400;color:var(--mut)}.hold h2 b{font-size:20px;color:var(--ink)}.top{margin:0;font-size:16px}.top b{font-size:28px;font-weight:700;margin-left:6px}.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;text-align:center;min-height:300px}.cols>div{display:flex;flex-direction:column;align-items:center}.cols svg{width:44px;height:38px;margin-bottom:2px}.cols b{font-size:14px;font-weight:600;margin-bottom:4px}.cols .r1 b{font-size:16px;color:var(--xt)}.col{width:100%;border-radius:8px 8px 0 0;background:var(--e);color:var(--ink);display:flex;justify-content:center;padding-top:6px;font-size:14px;font-weight:600}.r1 .col{background:var(--x);color:#fff;font-size:18px}.r2 .col{background:var(--yel);color:#1c1f23}.r3 .col{background:var(--o);color:var(--ot)}.cols strong{border-top:2px solid var(--ink);width:calc(100% + 8px);padding-top:6px;font-size:17px;font-weight:600}.cols small{font-size:13px;color:var(--mut)}.cols .r1 small{color:var(--xt);font-weight:600}
 .king{background:var(--yel);color:#15140f;border-radius:12px;padding:16px;margin-bottom:18px;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center}.king b{display:block;font-size:26px;font-weight:600;line-height:1.2}.king small{display:block;font-size:14px}
 .pick{margin-top:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:22px}.pick button{background:var(--soft);border-radius:8px;font-weight:600;font-size:17px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--card)}
@@ -175,8 +177,9 @@ function stats(m,month){const s={run:0,o:0,l:0,x:0,e:0};
   const n=s.o+s.l+s.x+s.e;s.rate=n?Math.round((n-s.x)/n*100):null;return s}
 
 function vWeek(){
+  if(wv==='m')return vCal();
   const f=document.activeElement?.dataset?.f,t=today();let sum=0;
-  let h=`<div class="pg"><button data-w="-7" aria-label="이전 주">‹</button><div><h2>${md(wk)} ~ ${md(add(wk,6))}</h2><span class="mut">${wk===monOf(t)?'이번 주':wk.slice(0,4)+'년'}</span></div><button data-w="7" aria-label="다음 주">›</button></div>`;
+  let h=segs()+`<div class="pg"><button data-w="-7" aria-label="이전 주">‹</button><div><h2>${md(wk)} ~ ${md(add(wk,6))}</h2><span class="mut">${wk===monOf(t)?'이번 주':wk.slice(0,4)+'년'}</span></div><button data-w="7" aria-label="다음 주">›</button></div>`;
   if(wk!==monOf(t))h+='<p style="text-align:center;margin:-6px 0 10px"><button class="btn" data-w="0">이번 주로</button></p>';
   const ph=photoIn(wk);if(ph)h+=`<div class="photo">${cam(22)}<span>${md(ph)} ${dn(ph)}은 단체사진 찍는 날이에요</span></div>`;
   h+='<div class="grid"><span></span>'+D.map((x,i)=>`<button class="dh ${CLUB.includes(i)?'club':''} ${hol(wk,i)?'hol':''} ${add(wk,i)===t?'today':''}" data-day="${i}" data-f="d${i}" aria-pressed="${day===i}" aria-label="${x}요일 ${md(add(wk,i))} ${holName(wk,i)}${isPhoto(add(wk,i))?' 단체사진 찍는 날':''}"><b>${x}</b>${+add(wk,i).slice(8)}${isPhoto(add(wk,i))?cam(16):''}</button>`).join('')+'</div>';
@@ -230,6 +233,23 @@ function holders(){const it=items(),T=tot(it).t;return{T,a:M.map(m=>({m,t:tot(it
 function vHold(){const{T,a}=holders();if(!a.length)return '<div class="hold"><h2>주주명부</h2><p class="mut">아직 주주가 없어요. 첫 벌금을 내는 사람이 최대주주예요.</p></div>';
   const top=a.filter(x=>x.r===1),row=[...a,...M.filter(m=>!a.some(x=>x.m===m)).map(m=>({m,t:0,r:0,p:0}))];
   return `<div class="hold"><h2>주주명부<span>기금조성액 합계 <b class="n">${won(T)}</b></span></h2><p class="top">${top.length>1?'공동 최대주주':'최대주주'} <b>${top.map(x=>x.m).join(', ')}</b></p><div class="cols">`+row.map(x=>`<div class="r${x.r}">${x.r===1?CROWN:''}<b class="n">${x.t?x.t.toLocaleString():0}</b><div class="col" style="height:${x.t?Math.round(x.t/a[0].t*170):3}px">${x.t/a[0].t>.2?`<span>${x.p}%</span>`:''}</div><strong>${x.m}</strong><small>${x.r?x.r+'위'+(x.t/a[0].t>.2?'':' '+x.p+'%'):'지분 없음'}</small></div>`).join('')+'</div></div>'}
+// 출석 탭 월간 보기: 날짜 아래에 사람별 색 점
+let wv='w',cd='';
+const PC=['#d32f24','#f0a500','#2f7de1','#1f9d63','#9450cc'];
+const vals=d=>M.map(m=>val(monOf(d),m,(dt(d).getDay()+6)%7));
+const segs=()=>`<div class="tog"><button class="btn ${wv==='w'?'on':''}" data-wv="w" aria-pressed="${wv==='w'}">주간</button><button class="btn ${wv==='m'?'on':''}" data-wv="m" aria-pressed="${wv==='m'}">월간</button></div>`;
+function vCal(){const f=document.activeElement?.dataset?.f,t=today(),first=(dt(mo+'-01').getDay()+6)%7,len=new Date(+mo.slice(0,4),+mo.slice(5),0).getDate();
+  let h=segs()+`<div class="pg"><button data-m="-1" data-f="cp" aria-label="이전 달">‹</button><h2>${ml(mo)}</h2><button data-m="1" data-f="cn" aria-label="다음 달">›</button></div>`;
+  h+='<div class="who5">'+M.map((m,i)=>`<span><i style="background:${PC[i]}"></i><b>${m}</b> ${days(m,mo).length}일</span>`).join('')+'</div>';
+  h+='<div class="mc">'+D.map((x,i)=>`<span class="${CLUB.includes(i)?'cl':''}">${x}</span>`).join('')+'<span></span>'.repeat(first);
+  for(let n=1;n<=len;n++){const d=mo+'-'+p2(n),k=monOf(d),i=(dt(d).getDay()+6)%7,v=vals(d);
+    h+=`<button class="${CLUB.includes(i)?'cl':''} ${hol(k,i)?'hol':''} ${d===t?'now':''}" data-cal="${d}" data-f="${d}" aria-pressed="${cd===d}" aria-label="${md(d)} ${D[i]}요일 ${holName(k,i)} ${M.filter((m,j)=>v[j]).map(m=>m+' '+NM[val(k,m,i)]).join(', ')||'기록 없음'}"><b>${n}${isPhoto(d)?cam(13):''}</b><span>${v.map((x,j)=>`<i style="${x==='o'||x==='l'?'background:'+PC[j]:x==='e'?'box-shadow:inset 0 0 0 1.5px '+PC[j]:''}"></i>`).join('')}</span></button>`}
+  h+='</div>';
+  if(cd&&cd.startsWith(mo)){const k=monOf(cd),i=(dt(cd).getDay()+6)%7,v=vals(cd),L=['o','l','x','e'].map(z=>[z,M.filter((m,j)=>v[j]===z)]).filter(x=>x[1].length);
+    h+=`<div id="day"><strong>${md(cd)} ${D[i]}요일 ${holName(k,i)}${isPhoto(cd)?' · 단체사진 찍는 날':''}</strong><p style="margin:6px 0 0">${L.map(([z,a])=>NM[z]+' '+a.join(', ')).join(' · ')||'기록이 없어요.'}</p><div><button class="btn" data-goto="${k}">이 주 ${edit?'입력하기':'보기'}</button></div></div>`}
+  h+='<p class="mut" style="margin:10px 0 0">점은 운동한 사람, 테두리만 있는 점은 연차예요. 날짜를 누르면 자세히 볼 수 있어요.</p>';
+  $('wk').innerHTML=h+vHold();$('tip').textContent='';
+  if(f)document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true})}
 const goalOf=n=>[10,30,50,100,150,200,300,500,1000].find(x=>x>n)||n+100;
 const months=()=>[...new Set(M.flatMap(m=>days(m).map(x=>x.d.slice(0,7))))].sort();
 const CROWN='<svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true"><path d="M5 12l12 11L28 5l11 18 12-11-5 27H10z" fill="#d3201f"/><path d="M10 39h36v5H10z" fill="#15140f"/><circle cx="5" cy="11" r="4" fill="#15140f"/><circle cx="28" cy="5" r="4" fill="#15140f"/><circle cx="51" cy="11" r="4" fill="#15140f"/></svg>';
@@ -344,7 +364,10 @@ const pay=(cs,on)=>{for(const k of new Set(cs.map(c=>c.k)))change(k,w=>cs.filter
 
 document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=b.dataset;
-  if(s.pic){show(s.pic)}
+  if(s.wv){if(s.wv!==wv){wv=s.wv;if(wv==='m'){mo=(wk===monOf(today())?today():wk).slice(0,7);cd=''}draw()}}
+  else if(s.cal){cd=cd===s.cal?'':s.cal;draw()}
+  else if(s.goto){wk=s.goto;day=null;wv='w';draw();$('v-week').scrollIntoView({block:'nearest'})}
+  else if(s.pic){show(s.pic)}
   else if(s.kind){kind=s.kind;draw()}
   else if(s.w!==undefined){wk=+s.w?add(wk,+s.w):monOf(today());day=null;draw()}
   else if(s.day!==undefined){day=day===+s.day?null:+s.day;draw()}
@@ -362,7 +385,7 @@ document.querySelector('main').addEventListener('click',e=>{
 function text(){if(tab==='me'){const st=streak(me),n=days(me).length;return `[일단나와] ${me} 운동 기록\n총 ${n}일, ${hm(n)}\n${+mo.slice(5)}월 ${days(me,mo).length}일, ${hm(days(me,mo).length)}\n${mo.slice(0,4)}년 ${days(me,mo.slice(0,4)).length}일, ${hm(days(me,mo.slice(0,4)).length)}\n주 3회 ${st.now}주 연속 달성`}
  const it=items(),un=M.map(m=>[m,tot(it.filter(c=>c.m===m)).u]);
   const foot='\n\n[미납 벌금]\n'+(un.some(x=>x[1])?un.filter(x=>x[1]).map(x=>x[0]+' '+won(x[1])).join('\n'):'없음')+'\n총 벌금 누적 '+won(tot(it).t)+(H=>H.a.length?'\n최대주주 '+H.a.filter(x=>x.r===1).map(x=>x.m).join(', ')+' (지분 '+H.a[0].p+'%, '+won(H.a[0].t)+')':'')(holders());
-  if(tab==='week')return `[일단나와] ${md(wk)}~${md(add(wk,6))}\n${photoIn(wk)?md(photoIn(wk))+' '+dn(photoIn(wk))+' 단체사진 찍는 날\n':''}`+M.map(m=>{const c=calc(wk,m);return `${m} ${c.cnt}회, 벌금 ${won(c.sum)}`}).join('\n')+foot;
+  if(tab==='week'&&wv==='w')return `[일단나와] ${md(wk)}~${md(add(wk,6))}\n${photoIn(wk)?md(photoIn(wk))+' '+dn(photoIn(wk))+' 단체사진 찍는 날\n':''}`+M.map(m=>{const c=calc(wk,m);return `${m} ${c.cnt}회, 벌금 ${won(c.sum)}`}).join('\n')+foot;
   const a=tab==='month'&&all,sel=a?it:it.filter(c=>c.date.startsWith(mo));
   return `[일단나와] ${a?'전체 누적':ml(mo)}\n`+M.map(m=>{const s=stats(m,a?'':mo);return `${m} 출석 ${s.run}회, 지각 ${s.l}, 결석 ${s.x}, 벌금 ${won(tot(sel.filter(c=>c.m===m)).t)}`}).join('\n')+(!a&&king(mo)?`\n${king(mo).done?'출석왕':'현재 1위'} ${king(mo).top.join(', ')} (${king(mo).n}일)`:'')+foot}
 $('copy').onclick=async()=>{const s=text();try{await navigator.clipboard.writeText(s);toast('복사했어요. 카톡에 붙여넣으세요.')}catch{const c=$('cp');c.hidden=false;c.value=s;c.focus();c.select();toast('아래 내용을 길게 눌러 복사해 주세요.')}};
