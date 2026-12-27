@@ -115,6 +115,8 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
 #imp{margin-top:18px}#imp details{margin:0;border-top:1px solid var(--line)}#imp p{margin:0 0 10px;font-size:15px}.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--x);flex:none}
 </style>
 <section id="v-album" hidden><div id="upbox" hidden><div class="tog"><button class="btn on" data-kind="group">단체사진</button><button class="btn" data-kind="act">활동사진</button></div><div class="up"><label class="f" for="pdate">찍은 날 <input type="date" id="pdate"></label><label class="file"><span id="upt">사진 올리기</span><input type="file" id="pfile" accept="image/*" multiple></label></div></div><div id="al"></div></section>
+<style>#pin{width:min(320px,calc(100% - 40px));height:auto;margin:auto;border-radius:18px;background:var(--card);color:var(--ink);padding:20px}#pin::backdrop{background:rgba(0,0,0,.55)}#pin h2{margin:0 0 6px}#pin p{margin:0 0 12px;font-size:15px}#pin input{width:100%;font-size:24px;text-align:center;letter-spacing:8px;-webkit-text-security:disc;min-height:52px}#pin .tog{margin:14px 0 0}#pin .tog button{flex:1}.lock{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 12px}.lock svg{flex:none}.lock button{margin-left:auto;text-decoration:underline;color:var(--ink)}</style>
+<dialog id="pin" aria-labelledby="pint"><form id="pinf"><h2 id="pint">비밀번호 입력</h2><p id="pinm" role="status">벌금 납부 표시를 바꾸려면 필요해요.</p><input type="text" id="pini" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="비밀번호"><div class="tog"><button type="button" class="btn" id="pinx">취소</button><button class="btn on">확인</button></div></form></dialog>
 <dialog id="lb" aria-label="사진 보기"><div class="lb"><header><strong id="lbt"></strong><button id="lbx" style="padding:0 14px">닫기</button></header><img id="lbi" alt=""><footer><p id="lbc"></p><div class="mv"><button id="lbp">이전</button><button id="lbn">다음</button></div><div class="up" id="lbe" hidden><input type="text" id="lbcap" maxlength="80" placeholder="사진 설명" aria-label="사진 설명"><input type="date" id="lbd" aria-label="찍은 날"><button id="lbs">저장</button><button id="lbk"></button><button id="lbr">삭제</button></div></footer></div></dialog>
 <div class="act"><button class="btn" id="copy">카톡용 요약 복사</button></div>
 <textarea id="cp" hidden readonly rows="9" aria-label="요약 내용" style="width:100%;margin-top:10px;font:16px/1.5 inherit;background:var(--soft);color:var(--ink);border:0;border-radius:8px;padding:12px"></textarea>
@@ -136,7 +138,7 @@ details{margin-top:20px;border-top:1px solid var(--mut)}summary{font-weight:600;
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
 <script src="config.js"></script>
-<script src="store.js"></script>
+<script src="store.js?v=1.2"></script>
 <script>
 {
 const M=['JJ','MH','YJ','JY','HI'],D=['월','화','수','목','금','토','일'],CLUB=[0,2,4],ABS={0:10000,2:5000,4:5000},LATE=3000,SHORT=5000,GOAL=3;
@@ -219,6 +221,7 @@ function vFine(){
   const it=items(),T=tot(it),mine=it.filter(c=>!who||c.m===who),un=mine.filter(c=>c.paid<c.amt),list=showPaid?mine:un;
   let h='';
   h+='<h2>사람별 미납</h2><div class="who" role="group" aria-label="사람별 미납액">'+M.map(m=>{const u=tot(it.filter(c=>c.m===m)).u;return `<button data-who="${m}" aria-pressed="${who===m}"><b>${m}</b><span class="n ${u?'r':''}">${u?u.toLocaleString():'완납'}</span></button>`}).join('')+'</div>';
+  if(edit)h+=`<p class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="${unlocked?'M8 11V7a4 4 0 0 1 7.5-2':'M8 11V7a4 4 0 0 1 8 0v4'}"/></svg><span>${unlocked?'납부 표시를 바꿀 수 있어요':'납부 표시는 잠겨 있어요'}</span><button data-lock>${unlocked?'잠그기':'비밀번호 입력'}</button></p>`;
   h+=`<div class="tog"><button class="btn ${showPaid?'':'on'}" data-sp="0" aria-pressed="${!showPaid}">미납</button><button class="btn ${showPaid?'on':''}" data-sp="1" aria-pressed="${showPaid}">전체</button>${edit&&who&&un.length?`<button class="btn" data-payall style="margin-left:auto">${who} 모두 납부</button>`:''}</div>`;
   const shown=list.slice(0,200);
   h+=list.length?shown.map(c=>{const ok=c.paid>=c.amt;return `<div class="it ${ok?'done':''}"><strong>${c.m}</strong><span>${c.why}<small>${c.date.slice(2).replaceAll('-','.')}${ok&&c.on?' · '+md(c.on)+' 납부':c.paid?' · '+won(c.paid)+' 납부함':''}</small></span><b class="n">${won(c.amt)}</b>${edit?`<button class="${ok?'ok':''}" data-pay="${c.m}|${c.k}|${c.key}" aria-pressed="${ok}">${ok?'납부 완료':'미납'}</button>`:`<em class="${ok?'':'r'}">${ok?'납부 완료':'미납'}</em>`}</div>`}).join(''):`<p>${it.length?'미납 벌금이 없어요.':'아직 벌금이 없어요. 출석을 기록하면 여기에 쌓여요.'}</p>`;
@@ -333,7 +336,7 @@ $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 $('xdown').onclick=async()=>{try{await xl()}catch{toast('엑셀 기능을 불러오지 못했어요.');return}const A=[['날짜','요일',...M]];for(const k of Object.keys(W).sort())for(let i=0;i<7;i++){const v=M.map(m=>NM[val(k,m,i)]||'');if(v.some(Boolean))A.push([add(k,i),D[i],...v])}const F=[['날짜','이름','내용','벌금','납부']];for(const c of items())F.push([c.date,c.m,c.why,c.amt,c.paid]);const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(A),'출석');XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(F),'벌금');XLSX.writeFile(b,'일단나와 기록.xlsx')};
 async function putAll(N){$('xr').textContent='저장 중이에요.';await db.batch(N);for(const k in N)if(N[k])W[k]=S[k]=N[k];else{delete W[k];delete S[k]}}
 async function putEach(N){let i=0,n=Object.keys(N).length;for(const k in N){const b=N[k];$('xr').textContent=`${++i}/${n}주 저장 중이에요.`;busy[k]=true;try{for(let t=0;;t++)try{if(b)await db.doc('weeks/'+k).set(b);else await db.doc('weeks/'+k).delete();break}catch(x){if(t>3)throw x;await new Promise(z=>setTimeout(z,1500*(t+1)))}if(b)W[k]=S[k]=b;else{delete W[k];delete S[k]}}finally{busy[k]=false}}}
-$('xgo').onclick=async()=>{if(!X||!edit)return;const{N}=merge(),keep={};for(const k in N)keep[k]=W[k]?JSON.parse(JSON.stringify(W[k])):null;$('xgo').hidden=$('xo').hidden=true;prevX=keep;
+$('xgo').onclick=async()=>{if(!X||!edit)return;if($('xpaid').checked&&!unlocked)return askPin(()=>$('xgo').click());const{N}=merge(),keep={};for(const k in N)keep[k]=W[k]?JSON.parse(JSON.stringify(W[k])):null;$('xgo').hidden=$('xo').hidden=true;prevX=keep;
   try{await putAll(N);const mx=X.max;X=null;$('xr').textContent='다 넣었어요. 월별과 벌금 탭에 바로 반영돼요.';wk=monOf(mx)}catch{$('xr').textContent='저장이 중간에 멈췄어요. 같은 파일을 다시 넣으면 이어서 채워져요.'}
   $('xundo').hidden=false;draw()};
 $('xundo').onclick=async()=>{if(!prevX)return;$('xundo').hidden=true;try{await putAll(prevX);prevX=null;$('xr').textContent='넣기 전으로 되돌렸어요.'}catch{$('xundo').hidden=false;$('xr').textContent='되돌리다 멈췄어요. 다시 눌러 주세요.'}draw()};
@@ -365,7 +368,15 @@ function change(k,fn){
   if(!edit)return;const w=copy(W[k]);for(const f of['a','hol','paid'])w[f]??={};for(const m of M){if(w.a[m]===null)w.a[m]={};if(w.paid[m]===null)w.paid[m]={}}fn(w);const d=diff(W[k],w);if(!Object.keys(d).length)return;W[k]=mix(W[k],d);pend[k]=mix(pend[k],d);dirty[k]=true;clearTimeout(timer[k]);timer[k]=setTimeout(()=>flush(k),350);draw()}
 addEventListener('pagehide',()=>Object.keys(dirty).forEach(flush));document.addEventListener('visibilitychange',()=>document.hidden&&Object.keys(dirty).forEach(flush));
 const put=(w,m,i,v)=>{w.a[m]??={};if(v)w.a[m][i]=v;else delete w.a[m][i]};
-const pay=(cs,on)=>{for(const k of new Set(cs.map(c=>c.k)))change(k,w=>cs.filter(c=>c.k===k).forEach(c=>{w.paid[c.m]??={};if(on)w.paid[c.m][c.key]={amt:c.amt,on:today()};else delete w.paid[c.m][c.key]}))};
+// 납부 표시는 비밀번호를 넣어야 바뀜 (확인은 저장소에서 함)
+let unlocked=false,after=null;
+const askPin=f=>{after=f;$('pini').value='';$('pinm').textContent='벌금 납부 표시를 바꾸려면 필요해요.';$('pin').showModal();$('pini').focus()};
+$('pinx').onclick=()=>$('pin').close();
+$('pinf').onsubmit=async e=>{e.preventDefault();const v=$('pini').value.trim();if(!v)return;$('pinm').textContent='확인하는 중이에요.';let ok;try{ok=await db.unlock(v)}catch{$('pinm').textContent='확인하지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+  if(!ok){$('pinm').textContent='비밀번호가 달라요. 다시 입력해 주세요.';$('pini').value='';$('pini').focus();return}
+  unlocked=true;$('pin').close();draw();const f=after;after=null;f?.()};
+const lockIt=()=>{const go=()=>{if([...Object.values(busy),...Object.values(pend)].some(Boolean))return unlocked||setTimeout(go,300);db.lock()};unlocked=false;go();draw()};
+const pay=(cs,on)=>{if(!unlocked)return askPin(()=>pay(cs,on));for(const k of new Set(cs.map(c=>c.k)))change(k,w=>cs.filter(c=>c.k===k).forEach(c=>{w.paid[c.m]??={};if(on)w.paid[c.m][c.key]={amt:c.amt,on:today()};else delete w.paid[c.m][c.key]}))};
 
 document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=b.dataset;
@@ -384,6 +395,8 @@ document.querySelector('main').addEventListener('click',e=>{
   else if(s.me){me=s.me;try{localStorage.setItem('ilna-me',me)}catch{}draw()}
   else if(s.who){who=who===s.who?'':s.who;draw()}
   else if(s.sp){showPaid=s.sp==='1';draw()}
+  else if((s.pay||s.payall!==undefined)&&!unlocked){const q=s.pay?`[data-pay="${s.pay}"]`:'[data-payall]';askPin(()=>document.querySelector(q)?.click())}
+  else if(s.lock!==undefined){if(unlocked)lockIt();else askPin(null)}
   else if(s.pay){const[m,k,key]=s.pay.split('|'),c=calc(k,m).ch.find(c=>c.key===key);if(c){const on=c.paid<c.amt;pay([c],on);if(on)toast(m+' '+won(c.amt)+' 납부로 표시했어요.',()=>pay([c],false))}}
   else if(s.payall!==undefined){const cs=items().filter(c=>c.m===who&&c.paid<c.amt);const m=who;pay(cs,true);toast(m+' '+cs.length+'건을 납부로 표시했어요.',()=>pay(cs,false))}
 });
