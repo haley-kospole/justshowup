@@ -128,7 +128,7 @@ details{margin-top:20px;border-top:1px solid var(--mut)}summary{font-weight:600;
 <li>월요일 정기 모임 결석 10,000원, 수·금요일 수시 모임 결석 각 5,000원</li>
 <li>매달 마지막 월요일은 단체사진 찍는 날이에요. 그날이 공휴일이면 그다음 모임일(수요일)로 옮겨요.</li>
 <li>모임 지각 회당 3,000원 (09:00 출근은 08:00까지, 09:30 출근은 08:20까지)</li>
-<li>주 3회 미달 시 부족한 횟수마다 5,000원. 결석 벌금과 함께 부과해요.</li>
+<li>주 3회 미달 시 몇 번 부족하든 한 주에 5,000원. 결석 벌금과 함께 부과해서 한 주 최대 25,000원이에요.</li>
 <li>화·목·주말 운동도 주 3회에 포함돼요.</li>
 <li>모임일이 공휴일이거나 연차면 나온 것으로 인정해요. 벌금이 없고 주 3회에도 1회로 들어가요.</li>
 <li>결석·지각 벌금은 그날 아침 10시부터 나타나요.</li>
@@ -171,7 +171,7 @@ function calc(k,m){
   }
   const goal=GOAL,need=Math.max(0,goal-cnt),end=add(k,6),closed=today()>end,used=M.some(n=>[0,1,2,3,4,5,6].some(i=>val(k,n,i)));
   if(closed&&used&&!blank&&need&&due()<=end)wait='주 '+goal+'회 미달 벌금은 아침 10시에 반영';
-  else if(closed&&used&&!blank&&need)ch.push({key:'w',date:end,why:'주 '+goal+'회 미달 ('+need+'회 부족)',amt:need*SHORT});
+  else if(closed&&used&&!blank&&need)ch.push({key:'w',date:end,why:'주 '+goal+'회 미달 ('+need+'회 부족)',amt:SHORT});
   for(const c of ch){const p=doc(k).paid?.[m]?.[c.key];c.paid=Math.min(c.amt,Number(p?.amt)||0);c.on=/^\d{4}-\d\d-\d\d$/.test(p?.on)?p.on:'';c.m=m;c.k=k}
   return{cnt,goal,need,blank,wait,closed,used,ch,sum:ch.reduce((a,c)=>a+c.amt,0)};
 }
